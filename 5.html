@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Морской бой</title>
+<style>
+:root{--ink:#f3efe4;--sea:#0c2a3a;--gold:#f2c14e;--hit:#e5484d;--panel:rgba(8,28,40,.82);--line:rgba(243,239,228,.25)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"Trebuchet MS","Segoe UI",sans-serif;color:var(--ink);background:var(--sea) url(level18.png) center/cover fixed;padding:16px}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(160deg,rgba(6,24,36,.72),rgba(6,24,36,.9));z-index:-1}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(28px,5vw,46px);margin:0 0 4px;text-align:center;letter-spacing:.02em}
+.sub{text-align:center;margin:0 0 16px;opacity:.8}
+#home{position:fixed;top:10px;right:10px;width:64px;height:64px;border:2px solid var(--gold);border-radius:50%;background:var(--panel) url(level39.png) center/cover;cursor:pointer;padding:0;z-index:5}
+#home:hover{transform:scale(1.08)}
+.wrap{max-width:980px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.boards{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.board h2{font-size:16px;margin:0 0 8px;text-align:center}
+.grid{--c:min(8.4vw,38px);display:grid;grid-template-columns:repeat(10,var(--c));grid-template-rows:repeat(10,var(--c));gap:2px;background:var(--line);border:2px solid var(--line);margin:0 auto;width:max-content;user-select:none}
+.cell{width:var(--c);height:var(--c);background:rgba(20,70,95,.75);position:relative;cursor:default}
+.cell.ship{background:#2b5d73 url(level14.png) center/cover}
+.cell.enemy{background:#7a3b3b url(level18.png) center/cover}
+.cell.prev{outline:2px solid var(--gold);outline-offset:-2px;background-color:rgba(242,193,78,.45)}
+.cell.bad{outline:2px solid var(--hit);outline-offset:-2px;background-color:rgba(229,72,77,.5)}
+.cell.miss::after{content:"";position:absolute;inset:38%;border-radius:50%;background:var(--ink);opacity:.8}
+.cell.hit::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;color:var(--hit);font-weight:900;font-size:calc(var(--c)*.8);text-shadow:0 0 4px #000}
+.cell.sunk{filter:saturate(.3) brightness(.7)}
+#enemyGrid.active .cell:not(.miss):not(.hit):hover{outline:2px solid var(--gold);outline-offset:-2px;cursor:crosshair}
+#setup .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+button.b{font:inherit;font-weight:700;color:#10222d;background:var(--gold);border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+button.b.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.b:disabled{opacity:.4;cursor:not-allowed}
+.fleet{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ship-btn{display:flex;gap:2px;padding:6px;border:2px solid transparent;border-radius:8px;background:rgba(255,255,255,.06);cursor:pointer}
+.ship-btn.sel{border-color:var(--gold)}
+.ship-btn.done{opacity:.3;cursor:default}
+.ship-btn i{width:20px;height:20px;background:#2b5d73 url(level14.png) center/cover}
+#status{text-align:center;font-size:18px;min-height:28px;margin:0 0 12px;font-weight:700}
+#game,#over{display:none}
+#over{position:fixed;inset:0;background:rgba(4,14,22,.85);place-items:center;z-index:10}
+#over .box{background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:28px;text-align:center;max-width:420px;margin:16px}
+#over h2{font-family:Georgia,serif;font-size:34px;margin:0 0 6px}
+#over .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+a.b{text-decoration:none;display:inline-block}
+</style>
+</head>
+<body>
+<button id="home" title="К маме птице" aria-label="К маме птице"></button>
+<div class="wrap">
+  <h1>Морской бой</h1>
+  <p class="sub">Расставь флот и потопи корабли бота</p>
+
+  <section id="setup" class="panel">
+    <div class="fleet" id="fleet"></div>
+    <div class="row">
+      <button class="b alt" id="rot">Повернуть (R)</button>
+      <button class="b alt" id="rnd">Случайно</button>
+      <button class="b alt" id="clr">Очистить</button>
+      <button class="b" id="start" disabled>Начать бой</button>
+    </div>
+    <p class="sub" style="margin:0 0 10px">Выбери корабль, наведи на поле и нажми. Клик по своему кораблю убирает его.</p>
+    <div class="grid" id="setupGrid"></div>
+  </section>
+
+  <section id="game">
+    <p id="status"></p>
+    <div class="boards">
+      <div class="board panel"><h2>Твоё поле</h2><div class="grid" id="myGrid"></div></div>
+      <div class="board panel"><h2>Поле бота</h2><div class="grid" id="enemyGrid"></div></div>
+    </div>
+  </section>
+</div>
+
+<div id="over"><div class="box">
+  <h2 id="overTitle"></h2><div id="overText"></div>
+  <div class="row">
+    <button class="b" id="again">Играть снова</button>
+    <a class="b alt" id="mama" href="https://galinkamalinka4267-dotcom.github.io/Mama-Bird-Game-/"><button class="b alt" style="pointer-events:none">Вернуться к маме птице</button></a>
+  </div>
+</div></div>
+
+<script>
+const URL_MAMA="https://galinkamalinka4267-dotcom.github.io/Mama-Bird-Game-/";
+const N=10, FLEET=[4,3,3,2,2,2,1,1,1,1];
+document.getElementById("home").onclick=()=>location.href=URL_MAMA;
+const $=id=>document.getElementById(id);
+const empty=()=>Array.from({length:N},()=>Array(N).fill(0)); // 0 water,1 ship
+let my,en,myShips,enShips,myShot,enShot,placed,sel,horiz,turn,over,bot;
+
+function build(el,handlers){el.innerHTML="";const cells=[];
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const d=document.createElement("div");d.className="cell";
+    for(const k in handlers)d.addEventListener(k,e=>handlers[k](x,y,e));el.appendChild(d);cells.push(d)}
+  return cells}
+
+function shipCells(x,y,len,h){return Array.from({length:len},(_,i)=>[h?x+i:x,h?y:y+i])}
+function canPlace(g,cs){return cs.every(([x,y])=>{if(x<0||y<0||x>=N||y>=N)return false;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const a=x+dx,b=y+dy;if(a>=0&&b>=0&&a<N&&b<N&&g[b][a])return false}return true})}
+function randomFleet(){const g=empty(),ships=[];
+  for(const len of FLEET){let ok=false;while(!ok){const h=Math.random()<.5,x=Math.random()*N|0,y=Math.random()*N|0,cs=shipCells(x,y,len,h);
+    if(canPlace(g,cs)){cs.forEach(([a,b])=>g[b][a]=1);ships.push({cells:cs,hits:0});ok=true}}}
+  return {g,ships}}
+
+/* ---------- setup ---------- */
+let sCells;
+function initSetup(){my=empty();myShips=[];placed=Array(FLEET.length).fill(false);sel=0;horiz=true;
+  $("setup").style.display="";$("game").style.display="none";$("over").style.display="none";
+  renderFleet();sCells=build($("setupGrid"),{mouseover:(x,y)=>preview(x,y),mouseleave:()=>renderSetup(),click:(x,y)=>place(x,y)});renderSetup()}
+function renderFleet(){const f=$("fleet");f.innerHTML="";
+  FLEET.forEach((len,i)=>{const b=document.createElement("div");b.className="ship-btn"+(i===sel?" sel":"")+(placed[i]?" done":"");
+    b.innerHTML="<i></i>".repeat(len);b.onclick=()=>{if(!placed[i]){sel=i;renderFleet()}};f.appendChild(b)});
+  $("start").disabled=!placed.every(Boolean)}
+function renderSetup(){sCells.forEach((c,i)=>{c.className="cell"+(my[i/N|0][i%N]?" ship":"")})}
+function preview(x,y){renderSetup();if(sel==null||placed[sel])return;
+  const cs=shipCells(x,y,FLEET[sel],horiz),ok=canPlace(my,cs);
+  cs.forEach(([a,b])=>{if(a<N&&b<N)sCells[b*N+a].classList.add(ok?"prev":"bad")})}
+function place(x,y){
+  const hit=myShips.findIndex(s=>s.cells.some(([a,b])=>a===x&&b===y));
+  if(hit>=0){const s=myShips[hit];s.cells.forEach(([a,b])=>my[b][a]=0);placed[s.idx]=false;myShips.splice(hit,1);sel=s.idx;renderFleet();renderSetup();return}
+  if(sel==null||placed[sel])return;const cs=shipCells(x,y,FLEET[sel],horiz);if(!canPlace(my,cs))return;
+  cs.forEach(([a,b])=>my[b][a]=1);myShips.push({cells:cs,hits:0,idx:sel});placed[sel]=true;
+  sel=placed.findIndex(p=>!p);if(sel<0)sel=null;renderFleet();renderSetup();preview(x,y)}
+$("rot").onclick=()=>horiz=!horiz;
+document.addEventListener("keydown",e=>{if(e.key==="r"||e.key==="R"||e.key==="к"||e.key==="К")horiz=!horiz});
+$("clr").onclick=initSetup;
+$("rnd").onclick=()=>{const r=randomFleet();my=r.g;myShips=r.ships.map((s,i)=>({...s,idx:i}));placed=Array(FLEET.length).fill(true);sel=null;renderFleet();renderSetup()};
+
+/* ---------- game ---------- */
+let mCells,eCells;
+$("start").onclick=()=>{const r=randomFleet();en=r.g;enShips=r.ships;
+  myShips=myShips.map(s=>({cells:s.cells,hits:0}));
+  myShot=empty();enShot=empty();over=false;turn="me";
+  bot={queue:[],hits:[]};
+  $("setup").style.display="none";$("game").style.display="";
+  mCells=build($("myGrid"),{});eCells=build($("enemyGrid"),{click:(x,y)=>fire(x,y)});
+  draw();status()};
+function status(){$("status").textContent=over?"":(turn==="me"?"Твой ход — стреляй по полю бота":"Бот целится…");
+  $("enemyGrid").classList.toggle("active",turn==="me"&&!over)}
+function draw(){
+  mCells.forEach((c,i)=>{const x=i%N,y=i/N|0,s=myShot[y][x];
+    c.className="cell"+(my[y][x]?" ship":"")+(s===1?" miss":"")+(s===2?" hit":"")+(s===3?" hit sunk":"")});
+  eCells.forEach((c,i)=>{const x=i%N,y=i/N|0,s=enShot[y][x];
+    c.className="cell"+((s>=2||s===0.5)?" enemy":"")+(s===1?" miss":"")+(s===2?" hit":"")+(s===3?" hit sunk":"")})}
+function shoot(g,shots,ships,x,y){ // returns "miss"|"hit"|"sunk"
+  if(!g[y][x]){shots[y][x]=1;return"miss"}
+  shots[y][x]=2;const s=ships.find(s=>s.cells.some(([a,b])=>a===x&&b===y));s.hits++;
+  if(s.hits===s.cells.length){s.cells.forEach(([a,b])=>{shots[b][a]=3;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const p=a+dx,q=b+dy;if(p>=0&&q>=0&&p<N&&q<N&&!shots[q][p])shots[q][p]=1}});return"sunk"}
+  return"hit"}
+function fire(x,y){if(over||turn!=="me"||enShot[y][x])return;
+  const r=shoot(en,enShot,enShips,x,y);draw();
+  if(enShips.every(s=>s.hits===s.cells.length))return end(true);
+  if(r==="miss"){turn="bot";status();setTimeout(botMove,700)}else status()}
+function botMove(){if(over)return;let x,y;
+  while(bot.queue.length){[x,y]=bot.queue.shift();if(!myShot[y][x])break;x=null}
+  if(x==null){const opts=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(!myShot[j][i]&&(i+j)%2===0)opts.push([i,j]);
+    const all=opts.length?opts:[].concat(...Array.from({length:N},(_,j)=>Array.from({length:N},(_,i)=>[i,j]))).filter(([i,j])=>!myShot[j][i]);
+    [x,y]=all[Math.random()*all.length|0]}
+  const r=shoot(my,myShot,myShips,x,y);
+  if(r==="hit"){bot.hits.push([x,y]);
+    if(bot.hits.length>1){const h=bot.hits,horizontal=h[0][1]===h[1][1];bot.queue=[];
+      const xs=h.map(p=>p[0]),ys=h.map(p=>p[1]);
+      if(horizontal){const y0=h[0][1];bot.queue=[[Math.min(...xs)-1,y0],[Math.max(...xs)+1,y0]]}
+      else{const x0=h[0][0];bot.queue=[[x0,Math.min(...ys)-1],[x0,Math.max(...ys)+1]]}
+    }else bot.queue=[[x+1,y],[x-1,y],[x,y+1],[x,y-1]];
+    bot.queue=bot.queue.filter(([a,b])=>a>=0&&b>=0&&a<N&&b<N&&!myShot[b][a])}
+  if(r==="sunk"){bot.queue=[];bot.hits=[]}
+  draw();
+  if(myShips.every(s=>s.hits===s.cells.length))return end(false);
+  if(r==="miss"){turn="me";status()}else{status();setTimeout(botMove,700)}}
+function end(win){over=true;status();
+  if(!win)for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(en[y][x]&&!enShot[y][x])enShot[y][x]=0.5;
+  draw();
+  $("overTitle").textContent=win?"Победа!":"Поражение";
+  $("overText").textContent=win?"Весь флот бота на дне.":"Бот потопил твой флот. Реванш?";
+  setTimeout(()=>$("over").style.display="grid",600)}
+$("again").onclick=initSetup;
+initSetup();
+</script>
+</body>
+</html>
