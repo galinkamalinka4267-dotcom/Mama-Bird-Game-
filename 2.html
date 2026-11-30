@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Динозаврик</title>
+<style>
+body{margin:0;overflow:hidden;font-family:sans-serif;background:#000}
+canvas{display:block;width:100vw;height:100vh}
+#s{position:fixed;top:10px;right:20px;color:#fff;font-size:28px;text-shadow:2px 2px 3px #000}
+#o{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#0008;color:#fff;gap:15px}
+button{font-size:22px;padding:12px 28px;border:0;border-radius:12px;cursor:pointer;background:#ffcc33}
+</style></head><body>
+<canvas id="c"></canvas><div id="s">0</div>
+<div id="o"><h1>Игра окончена</h1><h2 id="f"></h2>
+<button onclick="start()">Играть снова</button>
+<button onclick="location.href='https://galinkamalinka4267-dotcom.github.io/Mama-Bird-Game-/'">Вернуться к маме птице</button></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),L=s=>{const i=new Image();i.src=s;return i};
+const sky=L('level27.png'),ob=L('level28.png'),dino=L('level35.png'),road=L('level36.png');
+let W,H,G,d,obs,sp,sc,t,run,off;
+function rs(){W=c.width=innerWidth;H=c.height=innerHeight;G=H*.8}addEventListener('resize',rs);rs();
+function start(){d={x:W*.1,y:G-80,w:80,h:80,v:0};obs=[];sp=6;sc=0;t=0;off=0;run=1;
+ document.getElementById('o').style.display='none';requestAnimationFrame(loop)}
+function jump(){if(run&&d.y>=G-d.h)d.v=-17}
+addEventListener('keydown',e=>{if(e.code=='Space'||e.code=='ArrowUp'){e.preventDefault();jump()}});
+addEventListener('touchstart',jump);c.addEventListener('mousedown',jump);
+function loop(){if(!run)return;
+ x.drawImage(sky,0,0,W,H);
+ off=(off+sp)%W;x.drawImage(road,-off,G,W,H-G);x.drawImage(road,W-off,G,W,H-G);
+ d.v+=.8;d.y=Math.min(d.y+d.v,G-d.h);x.drawImage(dino,d.x,d.y,d.w,d.h);
+ if(--t<=0){const h=50+Math.random()*30;obs.push({x:W,y:G-h,w:h*.8,h});t=60+Math.random()*70}
+ for(const o of obs){o.x-=sp;x.drawImage(ob,o.x,o.y,o.w,o.h);
+  if(d.x+15<o.x+o.w-10&&d.x+d.w-15>o.x+10&&d.y+d.h-10>o.y+10){run=0;
+   document.getElementById('f').textContent='Счёт: '+Math.floor(sc);document.getElementById('o').style.display='flex'}}
+ obs=obs.filter(o=>o.x>-o.w);sc+=.1;sp+=.002;document.getElementById('s').textContent=Math.floor(sc);
+ requestAnimationFrame(loop)}
+onload=start;
+</script></body></html>
