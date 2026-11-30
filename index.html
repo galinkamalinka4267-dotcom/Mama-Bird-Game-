@@ -263,6 +263,11 @@
             animation: pulsePortal 1.2s infinite alternate;
         }
 
+        .portal-block.portal-green {
+            background: #00e676;
+            box-shadow: 0 0 12px #00e676;
+        }
+
         @keyframes pulsePortal {
             0% { transform: scale(0.93); box-shadow: 0 0 8px #ffea00; }
             100% { transform: scale(1.03); box-shadow: 0 0 18px #ffff00; }
@@ -484,11 +489,11 @@
             <div class="faq-container">
                 <div class="faq-item" onclick="toggleFaq(this)">
                     <div class="faq-header">
-                        О Версии 1.4.
+                        О Версии 1.6.
                         <span class="faq-arrow">▼</span>
                     </div>
                     <div class="faq-body">
-                        в версии 1.4 был несущественно изменён баланс прокачки а также добавлена масса достижений! Да, как вы и просили, бета-тестеры
+                        Мультивселенная!
                     </div>
                 </div>
 
@@ -650,7 +655,7 @@
             15: "Мамка птица", 16: "Голом лицея", 17: "Мама Птица",
             18: "Капитан лицея", 19: "Потужно", 20: "Золотая Панкова",
             26: "potuzhno",
-            33: "Большая", 34: "Прокопенко"
+            28: "Чекушка", 33: "Большая", 34: "Прокопенко"
         };
 
         // === ЛОГИКА ОЧИСТКИ ВСЕХ ДАННЫХ (АНОНИМНОСТЬ) ===
@@ -810,7 +815,7 @@
             clicks -= 10;
             casinoSpins++;
 
-            const outcomes = [5, 11, 12, 14, 15, 16, 17, 18, 19, 20, 26, 33, 34];
+            const outcomes = [5, 11, 12, 14, 15, 16, 17, 18, 19, 20, 26, 28, 33, 34];
             const rolled = outcomes[Math.floor(Math.random() * outcomes.length)];
 
             inventory[rolled] = (inventory[rolled] || 0) + 1;
@@ -883,6 +888,11 @@
         function removeGridItem(index) {
             const item = gridState[index];
             if (item !== null) {
+                if (index === 4 && isMultiverseActive()) {
+                    saveProgress();
+                    window.location.href = 'https://galinkamalinka4267-dotcom.github.io/Mama-Bird-Game-/2.html';
+                    return;
+                }
                 if (index === 4 && isSecretRecipeActive()) {
                     unlockAchievement(4); // Открываем ачивку "вошли и вышли"
                     saveProgress();
@@ -903,14 +913,24 @@
             return borderCheck && centerCheck;
         }
 
+        function isMultiverseActive() {
+            const borderIndices = [0, 1, 2, 3, 5, 6, 7, 8];
+            return borderIndices.every(idx => String(gridState[idx]) === '16') && String(gridState[4]) === '28';
+        }
+
         function renderGrid() {
             const cells = document.querySelectorAll('.craft-cell');
             const recipeUnlocked = isSecretRecipeActive();
+            const multiUnlocked = isMultiverseActive();
 
             cells.forEach((cell, idx) => {
                 cell.innerHTML = '';
                 
-                if (idx === 4 && recipeUnlocked) {
+                if (idx === 4 && multiUnlocked) {
+                    const portal = document.createElement('div');
+                    portal.className = 'portal-block portal-green';
+                    cell.appendChild(portal);
+                } else if (idx === 4 && recipeUnlocked) {
                     const portal = document.createElement('div');
                     portal.className = 'portal-block';
                     cell.appendChild(portal);
