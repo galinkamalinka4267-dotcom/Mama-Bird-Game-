@@ -825,7 +825,7 @@
             clicks -= 10;
             casinoSpins++;
 
-            const outcomes = [5, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 26, 28, 33, 34];
+            const outcomes = [5, 11, 12, 14, 15, 16, 17, 18, 19, 20, 26, 28, 33, 34];
             const rolled = outcomes[Math.floor(Math.random() * outcomes.length)];
 
             inventory[rolled] = (inventory[rolled] || 0) + 1;
@@ -937,8 +937,8 @@
             const borderIndices = [0, 1, 2, 3, 5, 6, 7, 8];
             const sides = (v) => borderIndices.every(idx => String(gridState[idx]) === v);
             const mid = String(gridState[4]);
-            if (sides('16') && mid === '13') return { cls: 'portal-red', url: 'https://galinkamalinka4267-dotcom.github.io/Mama-Bird-Game-/3.html' };
-            if (sides('13') && mid === '16') return { cls: 'portal-blue', url: 'https://galinkamalinka4267-dotcom.github.io/Mama-Bird-Game-/4.html' };
+            if (sides('16') && mid === '5') return { cls: 'portal-red', url: 'https://galinkamalinka4267-dotcom.github.io/Mama-Bird-Game-/3.html' };
+            if (sides('5') && mid === '16') return { cls: 'portal-blue', url: 'https://galinkamalinka4267-dotcom.github.io/Mama-Bird-Game-/4.html' };
             return null;
         }
 
