@@ -164,6 +164,19 @@
             transform: translateY(0);
         }
 
+        .skin-btn {
+            position: absolute; top: 10px; left: 10px; z-index: 5;
+            width: 48px; height: 48px; border: none; padding: 0;
+            background: url('level23.png') center/contain no-repeat transparent;
+            cursor: pointer;
+        }
+        .skins { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+        .skins img {
+            width: 64px; height: 64px; object-fit: contain; cursor: pointer;
+            border: 3px solid transparent; border-radius: 12px; background: rgba(255,255,255,0.15);
+        }
+        .skins img.active { border-color: #ffcc00; }
+
         .hidden {
             display: none !important;
         }
@@ -178,6 +191,13 @@
 
     <div id="game-container">
         <canvas id="gameCanvas" width="360" height="540"></canvas>
+        <button class="skin-btn" onclick="openSkins()"></button>
+
+        <div id="skin-overlay" class="overlay hidden">
+            <h2>Выбери скин</h2>
+            <div class="skins" id="skins"></div>
+            <button class="start-btn" onclick="closeSkins()">Готово</button>
+        </div>
 
         <div id="ui-overlay" class="overlay hidden">
             <h2 id="overlay-title">Игра Окончена!</h2>
@@ -206,7 +226,39 @@
         bgImage.src = 'level27.png';
 
         const birdImage = new Image();
-        birdImage.src = 'level7.png';
+        let skin = 'level7.png';
+        try { skin = localStorage.getItem('skin') || skin; } catch (e) {}
+        birdImage.src = skin;
+
+        // Скины
+        const skinList = ['level7.png', 'level34.png', 'level4.png', 'level11.png'];
+        const skinOverlay = document.getElementById('skin-overlay');
+        const skinsBox = document.getElementById('skins');
+        let pausedState = null;
+
+        skinList.forEach(src => {
+            const img = document.createElement('img');
+            img.src = src;
+            if (src === skin) img.className = 'active';
+            img.onclick = () => {
+                skin = src;
+                birdImage.src = src;
+                try { localStorage.setItem('skin', src); } catch (e) {}
+                skinsBox.querySelectorAll('img').forEach(i => i.classList.toggle('active', i === img));
+            };
+            skinsBox.appendChild(img);
+        });
+
+        function openSkins() {
+            pausedState = gameState;
+            gameState = 'PAUSED';
+            skinOverlay.classList.remove('hidden');
+        }
+
+        function closeSkins() {
+            skinOverlay.classList.add('hidden');
+            gameState = pausedState;
+        }
 
         const pipeImage = new Image();
         pipeImage.src = 'level28.png';
