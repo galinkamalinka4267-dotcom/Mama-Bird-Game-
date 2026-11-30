@@ -268,6 +268,16 @@
             box-shadow: 0 0 12px #00e676;
         }
 
+        .portal-block.portal-red {
+            background: #ff1744;
+            box-shadow: 0 0 12px #ff1744;
+        }
+
+        .portal-block.portal-blue {
+            background: #2979ff;
+            box-shadow: 0 0 12px #2979ff;
+        }
+
         @keyframes pulsePortal {
             0% { transform: scale(0.93); box-shadow: 0 0 8px #ffea00; }
             100% { transform: scale(1.03); box-shadow: 0 0 18px #ffff00; }
@@ -888,6 +898,11 @@
         function removeGridItem(index) {
             const item = gridState[index];
             if (item !== null) {
+                if (index === 4 && getExtraPortal()) {
+                    saveProgress();
+                    window.location.href = getExtraPortal().url;
+                    return;
+                }
                 if (index === 4 && isMultiverseActive()) {
                     saveProgress();
                     window.location.href = 'https://galinkamalinka4267-dotcom.github.io/Mama-Bird-Game-/2.html';
@@ -918,6 +933,15 @@
             return borderIndices.every(idx => String(gridState[idx]) === '16') && String(gridState[4]) === '28';
         }
 
+        function getExtraPortal() {
+            const borderIndices = [0, 1, 2, 3, 5, 6, 7, 8];
+            const sides = (v) => borderIndices.every(idx => String(gridState[idx]) === v);
+            const mid = String(gridState[4]);
+            if (sides('16') && mid === '13') return { cls: 'portal-red', url: 'https://galinkamalinka4267-dotcom.github.io/Mama-Bird-Game-/3.html' };
+            if (sides('13') && mid === '16') return { cls: 'portal-blue', url: 'https://galinkamalinka4267-dotcom.github.io/Mama-Bird-Game-/4.html' };
+            return null;
+        }
+
         function renderGrid() {
             const cells = document.querySelectorAll('.craft-cell');
             const recipeUnlocked = isSecretRecipeActive();
@@ -926,7 +950,12 @@
             cells.forEach((cell, idx) => {
                 cell.innerHTML = '';
                 
-                if (idx === 4 && multiUnlocked) {
+                const extra = getExtraPortal();
+                if (idx === 4 && extra) {
+                    const portal = document.createElement('div');
+                    portal.className = 'portal-block ' + extra.cls;
+                    cell.appendChild(portal);
+                } else if (idx === 4 && multiUnlocked) {
                     const portal = document.createElement('div');
                     portal.className = 'portal-block portal-green';
                     cell.appendChild(portal);
