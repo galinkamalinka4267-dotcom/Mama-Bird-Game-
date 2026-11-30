@@ -423,7 +423,7 @@
         }
 
         .faq-item.open .faq-body {
-            max-height: 200px;
+            max-height: 300px;
             padding: 10px 12px;
         }
 
@@ -440,7 +440,7 @@
 <body>
 
     <h1>МАМА ПТИЦА: КЛИКЕР</h1>
-    <div class="version-badge">Версия 1.4: достижения и ачивки!</div>
+    <div class="version-badge">Версия 1.6: мультивселенная</div>
 
     <div class="game-container">
         
@@ -499,6 +499,26 @@
                     </div>
                     <div class="faq-body">
                         Наша игра придерживается максимальной анонимности, именно поэтому существует кнопка очистки прогресса, а также все ники в чате временны. Ни байта информации не попадёт в чужие руки!
+                    </div>
+                </div>
+
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-header">
+                        Учителям.
+                        <span class="faq-arrow">▼</span>
+                    </div>
+                    <div class="faq-body">
+                        Дорогие учителя, наша студия не пытается кого-либо оскорбить, мы наоборот вами восхищаемся. При недовольстве готовы поменять игру, либо удалить. Но последнее будет для нас довольно обидным.
+                    </div>
+                </div>
+
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-header">
+                        Птенцам.
+                        <span class="faq-arrow">▼</span>
+                    </div>
+                    <div class="faq-body">
+                        Дорогие птенцы! Мы про вас не забыли! Простите за долгое отсутствие, но мама птица впредь снова с вами!
                     </div>
                 </div>
             </div>
@@ -629,7 +649,8 @@
             11: "Прокопенко", 12: "Большая", 13: "Мега пальчики", 14: "Директор",
             15: "Мамка птица", 16: "Голом лицея", 17: "Мама Птица",
             18: "Капитан лицея", 19: "Потужно", 20: "Золотая Панкова",
-            26: "potuzhno"
+            26: "potuzhno",
+            33: "Большая", 34: "Прокопенко"
         };
 
         // === ЛОГИКА ОЧИСТКИ ВСЕХ ДАННЫХ (АНОНИМНОСТЬ) ===
@@ -789,7 +810,7 @@
             clicks -= 10;
             casinoSpins++;
 
-            const outcomes = [5, 11, 12, 14, 15, 16, 17, 18, 19, 20, 26];
+            const outcomes = [5, 11, 12, 14, 15, 16, 17, 18, 19, 20, 26, 33, 34];
             const rolled = outcomes[Math.floor(Math.random() * outcomes.length)];
 
             inventory[rolled] = (inventory[rolled] || 0) + 1;
